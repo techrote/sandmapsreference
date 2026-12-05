@@ -86,10 +86,36 @@ func run() -> void:
 		strata.set_layer_option("scripted","visible",true)
 	if phase == "contact":
 		await deck_contact()
+	if phase == "tank":
+		await tank_witness()
 	if phase in ["upper","lower"]:
 		var route := "Crown Bridge" if phase=="upper" else "Floodline Return"
 		await fly(route,source.routes[route].native_points)
 	finish()
+
+func tank_witness() -> void:
+	if not check(wb.toggle_pause(), "ordinary Workbench runs the native basin"): return
+	var start := int(host.latest_snapshot.tick_index)
+	if not await until(func() -> bool: return int(host.latest_snapshot.tick_index) >= start+360, "360 actual native basin ticks", 75000): return
+	check(wb.toggle_pause(), "ordinary Workbench pauses the basin")
+	if not await until(idle, "water world settled before readback"): return
+	var actual := await play_bytes()
+	var extent := Vector2i(int(source.extent[0]),int(source.extent[1]))
+	if not check(actual.size()==extent.x*extent.y*2,"complete final basin readback"): return
+	var occupied := 0
+	var outside := 0
+	var xmin := extent.x
+	var xmax := 0
+	for y in extent.y:
+		for x in extent.x:
+			if actual[(y*extent.x+x)*2]!=3 or actual[(y*extent.x+x)*2+1]!=0: continue
+			occupied+=1
+			xmin=mini(xmin,x)
+			xmax=maxi(xmax,x)
+			if x<182 or x>=1118: outside+=1
+	check(occupied>0 and outside==0,"water remains inside the retaining walls")
+	record.tank = {"duration_ticks":int(host.latest_snapshot.tick_index)-start,
+		"last_water_cells":occupied,"water_outside_x_182_through_1117":outside,"x_bounds":[xmin,xmax]}
 
 func control(state: Dictionary, target: Vector2) -> Dictionary:
 	var p: Vector2 = state.position
