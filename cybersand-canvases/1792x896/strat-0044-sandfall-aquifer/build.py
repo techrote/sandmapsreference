@@ -146,10 +146,16 @@ def stal(n,x,y,w,h,c,up=False):
 def scribble(n,pts,c,w=1):line(n,pts,c,w)
 # Back wall mass frames the centre as a near-black open vault. The ghost
 # curtains are contrasting folds of slate and basalt, not another solid wall.
-for c,step,amp,dy in [(OBSIDIAN,13,22,68),(SLATE,14,19,78),(DARKGLASS,17,15,98)]:
+for c,step,amp,dy in [(OBSIDIAN,13,22,68),(ROCK,14,19,78)]:
     top=[(x,int(dy+0.001*(x-455)**2+amp*sin(x*.039)+R.randint(-13,13))) for x in range(3,893,step)]
     bot=[(x,min(443,int(341+0.0008*(x-444)**2+amp*sin(x*.034+1)+R.randint(-16,16)))) for x,_ in top]
     poly(BG,top+bot[::-1],c)
+# Keep the central fault on the native backdrop instead of tiling a
+# wall-sized glass texture. The first real shader capture exposed a busy grid.
+poly(BG,[(307,174),(336,159),(359,123),(392,107),(419,128),(436,93),
+         (474,101),(495,128),(542,144),(557,177),(587,178),(599,221),
+         (566,246),(553,275),(523,281),(507,310),(460,316),(431,299),
+         (411,324),(376,300),(361,272),(338,286),(317,239)],AIR)
 for x in range(37,883,17):
     y=int(54+0.00043*(x-444)**2+15*sin(x*.046))
     stal(BG,x,y,R.randint(7,15),R.randint(20,67),R.choice((OBSIDIAN,ROCK,SLATE)))

@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          sparse-checkout: cybersand-canvases/1792x896/strat-0044-sandfall-aquifer
       - name: Get pinned engine, project and native libraries
         shell: bash
         run: |
