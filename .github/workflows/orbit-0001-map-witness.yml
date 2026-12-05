@@ -1,0 +1,64 @@
+name: Orbital Biosphere STRATA framebuffer witness
+on:
+  push:
+    branches: [dot/orbit-0001-broken-biosphere]
+    paths: ['.github/workflows/orbit-0001-map-witness.yml']
+permissions:
+  contents: read
+jobs:
+  linux-graphical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      CYBERSAND_SOURCE_REVISION: 3af38ea9635445c4e415fef8acd688859fd26649
+      GODOT_SILENCE_ROOT_WARNING: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      MAP: cybersand-canvases/1664x960/orbit-0001-broken-biosphere
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: cybersand-canvases/1664x960/orbit-0001-broken-biosphere
+      - name: Get pinned engine, project and native libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          GIT_LFS_SKIP_SMUDGE=1 git clone --filter=blob:none --no-checkout https://github.com/techrote/cybersand.git "$RUNNER_TEMP/cybersand"
+          GIT_LFS_SKIP_SMUDGE=1 git -C "$RUNNER_TEMP/cybersand" checkout --detach "$CYBERSAND_SOURCE_REVISION"
+          cd "$RUNNER_TEMP/cybersand"
+          for f in godot/addons/cybersand_native/bin/libcybersand_native.linux.x86_64.so godot/addons/godot-rapier2d/bin/libgodot_rapier.linux.x86_64-unknown-linux-gnu.so; do
+            digest="$(git show "HEAD:$f" | sed -n 's/^oid sha256://p')"
+            test "${#digest}" -eq 64
+            curl -fsSL --retry 3 "https://media.githubusercontent.com/media/techrote/cybersand/$CYBERSAND_SOURCE_REVISION/$f" -o "$f"
+            echo "$digest  $f" | sha256sum -c -
+          done
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -qo "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          binary="$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64"
+          echo "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e  $binary" | sha256sum -c -
+      - name: Import, load named save, and capture actual Workbench frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary="$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64"
+          project="$RUNNER_TEMP/cybersand/godot"
+          export XDG_DATA_HOME="$RUNNER_TEMP/biosphere-user"
+          export O1_SOURCE="$GITHUB_WORKSPACE/$MAP/biosphere-source.json"
+          export STRATA_EVIDENCE="$RUNNER_TEMP/orbit0001-evidence"
+          export STRATA_REPORT="$STRATA_EVIDENCE/graphics.json"
+          export O1_MODE=reopen
+          dest="$XDG_DATA_HOME/godot/app_userdata/Cyber Sand Reference Sandbox/workbench"
+          mkdir -p "$dest" "$STRATA_EVIDENCE"
+          cp "$GITHUB_WORKSPACE/$MAP/setup-orbit-0001-broken-biosphere.json" "$dest/"
+          "$binary" --headless --path "$project" --editor --import > "$STRATA_EVIDENCE/import.log" 2>&1
+          xvfb-run -a -s '-screen 0 1600x1000x24' "$binary" --path "$project" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --script "$GITHUB_WORKSPACE/$MAP/verify-in-cybersand.gd" 2>&1 | tee "$STRATA_EVIDENCE/workbench.log"
+          test -s "$STRATA_EVIDENCE/engine-overview.png"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: orbit-0001-native-framebuffers
+          path: ${{ runner.temp }}/orbit0001-evidence
+          if-no-files-found: warn
+          retention-days: 30
