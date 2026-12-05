@@ -1,0 +1,59 @@
+{
+  "save_sha256": "37b1165ffacfebbd85762200092c888b648e514390357097fa51e187a6f1b1fe",
+  "route_evidence": [
+    {
+      "name": "Crown Traverse",
+      "reached": 9,
+      "claimed": 9,
+      "physics_ticks": 1337,
+      "minimum_sampled_clearance_from_authored_nonair": 27.07,
+      "sample_period_rapier_ticks": 30
+    },
+    {
+      "name": "Undertow Loop",
+      "reached": 18,
+      "claimed": 18,
+      "physics_ticks": 3528,
+      "minimum_sampled_clearance_from_authored_nonair": 26.08,
+      "sample_period_rapier_ticks": 30
+    }
+  ],
+  "authored_cell_check": "Midge rectangle is 4x3 native cells; 2.5-cell radius covers all hull attitudes. Static margin is measured to nearest non-air terrain by Euclidean distance.",
+  "reports": {
+    "create": {
+      "checks": 318,
+      "phase": "create",
+      "original_authored_plane_hashes_exact": true
+    },
+    "reopen": {
+      "checks": 315,
+      "phase": "reopen",
+      "original_authored_plane_hashes_exact": true
+    },
+    "upper": {
+      "checks": 320,
+      "phase": "upper",
+      "original_authored_plane_hashes_exact": true
+    },
+    "lower": {
+      "checks": 320,
+      "phase": "lower",
+      "original_authored_plane_hashes_exact": true
+    },
+    "contact": {
+      "checks": 328,
+      "phase": "contact",
+      "original_authored_plane_hashes_exact": true
+    }
+  },
+  "sheet_note": "Cell diagram under measured trajectory; not a game screenshot. Dry clearance against the authored starting geometry, not a full movie or a measurement of changing fluids.",
+  "graphical_runtime": {
+    "workflow": "https://github.com/techrote/sandmapsreference/actions/runs/47579372320",
+    "artifact_id": 15957158511,
+    "source": "3af38ea9635445c4e415fef8acd688859fd26649",
+    "renderer": "Godot 4.7.2 X11/Mesa OpenGL Compatibility",
+    "mapped_asset_commit": "3c666a63cbc7e6697df2e4913ca84cbda7f23cde",
+    "checks": 331,
+    "scripted_toggle_viewport_pixels_changed": 30338
+  }
+}
