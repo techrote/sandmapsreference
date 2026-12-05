@@ -57,6 +57,7 @@ func run() -> void:
 		style.planes.background.tint = [0.90,0.98,1.15]
 		style.planes.effects.brightness = 0.88
 		style.planes.background.brightness = 0.91
+		style.planes.background.participates = false
 		style.illumination = .76
 		style.atmosphere = .24
 		doc = Document.with_optics(doc,style)
