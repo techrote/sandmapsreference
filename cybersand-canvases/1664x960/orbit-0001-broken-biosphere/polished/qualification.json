@@ -1,0 +1,73 @@
+{
+  "save_sha256": "9bbef23fd156e7b3fcb809e8342bea0177a1e00987c3ffeb0162645b7decfbac",
+  "route_evidence": [
+    {
+      "name": "Crown Bridge",
+      "reached": 11,
+      "claimed": 11,
+      "physics_ticks": 2521,
+      "minimum_sampled_clearance_from_authored_nonair": 42.0,
+      "sample_period_rapier_ticks": 30
+    },
+    {
+      "name": "Floodline Return",
+      "reached": 16,
+      "claimed": 16,
+      "physics_ticks": 3756,
+      "minimum_sampled_clearance_from_authored_nonair": 26.08,
+      "sample_period_rapier_ticks": 30
+    }
+  ],
+  "authored_cell_check": "Midge rectangle is 4x3 native cells; 2.5-cell radius covers all hull attitudes. Static margin is measured to nearest non-air terrain by Euclidean distance.",
+  "reports": {
+    "create": {
+      "checks": 339,
+      "phase": "create",
+      "original_authored_plane_hashes_exact": true
+    },
+    "reopen": {
+      "checks": 336,
+      "phase": "reopen",
+      "original_authored_plane_hashes_exact": true
+    },
+    "upper": {
+      "checks": 341,
+      "phase": "upper",
+      "original_authored_plane_hashes_exact": true
+    },
+    "lower": {
+      "checks": 341,
+      "phase": "lower",
+      "original_authored_plane_hashes_exact": true
+    },
+    "contact": {
+      "checks": 349,
+      "phase": "contact",
+      "original_authored_plane_hashes_exact": true
+    }
+  },
+  "static_basin_bound": {
+    "method": "Below-waterline eight-neighbor connectivity, blocked by solid terrain",
+    "x_min": 200,
+    "x_max": 1097,
+    "waterline_y": 786,
+    "y_max": 933
+  },
+  "sheet_note": "Cell diagram under measured trajectory; not a game screenshot. Dry clearance against the authored starting geometry, not a full movie or a measurement of changing fluids.",
+  "graphical_runtime": {
+    "workflow": "https://github.com/techrote/sandmapsreference/actions/runs/47580964201",
+    "artifact_id": 15958422594,
+    "asset_commit": "54494865db010626295814ded4141a7ed4fb3edd",
+    "checks": 352,
+    "scripted_toggle_viewport_pixels_changed": 26259
+  },
+  "native_flooded_basin": {
+    "duration_ticks": 360,
+    "last_water_cells": 97956,
+    "water_outside_x_182_through_1117": 0,
+    "x_bounds": [
+      200,
+      1097
+    ]
+  }
+}
