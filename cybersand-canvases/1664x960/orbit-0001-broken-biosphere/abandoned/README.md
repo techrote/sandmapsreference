@@ -37,3 +37,9 @@ The second reference is the user’s 1672 × 941 “ten years abandoned” image
 - **Play:** reface existing hard hull cells with corrosion and damp masonry; retain exactly the prior solid footprint, initial water cells, Midge spawn, and route points. The basin still uses real simulated stock Water, not opaque scenic glass. Its underwater optics are less detailed than the reference.
 
 The third variant installs under a separate name. It does not overwrite either earlier save or change the CyberSand engine.
+
+## Retest
+
+- Both exact Midge routes passed again: 11/11 Crown Bridge, 16/16 Floodline Return. The conservatory deck still catches a real Midge and the basin retains the water after 360 native ticks.
+- Workbench writes and reopens all four planes with exact authored material fingerprints. The [graphical replay](https://github.com/techrote/sandmapsreference/actions/runs/47582522215) passed 352 checks; hiding the near decorative plane altered map-viewport pixels and did not change the physical Play world. The before/after sheet uses actual captures from matching native Workbench builds. The separate reference comparison labels the original artwork explicitly.
+- Windows target is the existing evaluator at CyberSand source `3af38ea9635445c4e415fef8acd688859fd26649`. Tests and screenshot capture use that source with Godot 4.7.2 on Linux; the Windows batch wrapper was not executed here.
