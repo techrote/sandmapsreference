@@ -85,6 +85,8 @@ func run() -> void:
 		var hidden := await capture("occlusion-scripted-hidden")
 		check(composite.get_data()!=hidden.get_data(),"actual framebuffer differs without scripted fossil and rails")
 		strata.set_layer_option("scripted","visible",true)
+	if phase == "contact":
+		await deck_contact()
 	if phase in ["upper","lower","lookout"]:
 		var route := "Upper Research Traverse" if phase=="upper" else ("Lower Winch Loop" if phase=="lower" else "Dry Reservoir Lookout")
 		var raw_points: Array = source.routes[route].native_points.duplicate(true)
@@ -96,16 +98,20 @@ func control(state: Dictionary, target: Vector2) -> Dictionary:
 	var p: Vector2 = state.position
 	var velocity: Vector2 = state.linear_velocity
 	var gravity := float(state.gravity)
-	var acceleration := maxf(1.0,float(state.force_limit)/maxf(0.001,float(state.mass)))
+	# Midge profile's unclamped propulsion is 180 cells/s². Force limit/mass
+	# is only a cap, not analogue throttle calibration.
+	var acceleration := minf(180.0,float(state.force_limit)/maxf(0.001,float(state.mass)))
 	var angle := wrapf(float(state.rotation),-PI,PI)
 	var demand := Vector2(clampf((target.x-p.x)*0.8,-48.0,48.0),clampf((target.y-p.y)*0.85,-31.0,27.0))
-	var ax := (demand.x-velocity.x)*1.75
-	var ay := (demand.y-velocity.y)*1.75
+	var ax := (demand.x-velocity.x)*1.45+velocity.x*.22
+	var ay := (demand.y-velocity.y)*1.45+velocity.y*.22
 	var up := maxf(9.0,gravity-ay)
 	var goal_angle := clampf(atan2(ax,up),-0.65,0.65)
 	var yaw := clampf((goal_angle-angle)*2.1-float(state.angular_velocity)*.46,-.75,.75)
 	var thrust := clampf(up/maxf(1.0,acceleration*maxf(.4,cos(angle))),0.0,1.0)
-	return {"move":Vector2(yaw,-thrust),"primary":true,"effort":1.0}
+	# Primary overrides analogue throttle to 1.0 in this fleet controller.
+	# Use only the movement axes: equivalent to ordinary analogue flight input.
+	return {"move":Vector2(yaw,-thrust),"primary":false,"effort":1.0}
 
 func fly(label: String, points: Array) -> void:
 	if not check(wb.select_instance(1) and wb.pilot_instance(1),"ordinary selects and pilots real Midge"): return
@@ -119,7 +125,8 @@ func fly(label: String, points: Array) -> void:
 	var checkpoints: Array = []
 	var samples: Array = []
 	var last_tick := -1
-	while point_i < points.size() and Time.get_ticks_msec()-clock<155000:
+	var checkpoint_tick := 0
+	while point_i < points.size() and Time.get_ticks_msec()-clock<215000:
 		await process_frame
 		if not is_instance_valid(session) or host.simulation_worker.has_failed(): break
 		var state: Dictionary = session.workbench_actor_state(1)
@@ -131,8 +138,12 @@ func fly(label: String, points: Array) -> void:
 		var target := Vector2(points[point_i][0],points[point_i][1])
 		host.qualification_action = control(state,target)
 		if tick%30==0: samples.append({"tick":tick,"point":point_i,"pos":[pos.x,pos.y],"velocity":[state.linear_velocity.x,state.linear_velocity.y]})
+		if tick%300==0: print("ROUTE_PROGRESS ",phase," tick=",tick," dest=",point_i," pos=",pos)
+		if tick-checkpoint_tick > 1250: break
 		if pos.distance_to(target)<=7.0:
 			checkpoints.append({"waypoint":point_i,"target":points[point_i],"position":[pos.x,pos.y],"tick":tick})
+			checkpoint_tick=tick
+			print("ROUTE_REACHED ",phase," waypoint=",point_i," tick=",tick," pos=",pos)
 			point_i+=1
 	host.qualification_action = {}
 	check(wb.toggle_pause(),"ordinary Play pauses after route")
@@ -142,3 +153,38 @@ func fly(label: String, points: Array) -> void:
 	check(after.native_tick>before.native_tick and after.rapier_tick>before.rapier_tick,"native simulation and Rapier both advance")
 	record.route = {"name":label,"targets":points,"reached":checkpoints,"samples":samples,"before":before,"after":after,
 		"elapsed_ms":Time.get_ticks_msec()-clock,"scope":"Headless if display is headless; actual ordinary actuator requests and rigid body positions, no teleportation."}
+
+func deck_contact() -> void:
+	if not check(wb.select_instance(1) and wb.pilot_instance(1),"ordinary Midge selected for west deck contact"): return
+	var session: Node = host.physical_actor_session
+	var pose: Dictionary = session.workbench_actor_state(1)
+	var start: Vector2 = pose.position
+	var native_floor := 304.0
+	var target := Vector2(start.x,native_floor+38.0)
+	var old := play_identity()
+	host.qualification_action = control(pose,target)
+	if not check(wb.toggle_pause(),"ordinary Play resumes before a direct floor impact"): return
+	var verts: Array = []
+	var deadline := Time.get_ticks_msec()+22000
+	while is_instance_valid(session) and int(session.tick)<int(old.rapier_tick)+220 and Time.get_ticks_msec()<deadline:
+		await process_frame
+		pose = session.workbench_actor_state(1)
+		if pose.is_empty(): break
+		host.qualification_action = control(pose,target)
+		if not verts.size() or (int(session.tick)%10==0 and verts.back().tick!=int(session.tick)):
+			verts.append({"tick":int(session.tick),"position":[pose.position.x,pose.position.y]})
+	host.qualification_action = {}
+	check(wb.toggle_pause(),"ordinary Play pauses after direct deck contact")
+	await until(idle,"floor contact settle",20000)
+	var end: Vector2 = session.workbench_actor_state(1).position
+	check(end.y>=native_floor-8 and end.y<native_floor and end.y>start.y+38,"real Midge descends and rests above the native west deck")
+	check(verts.all(func(row: Dictionary) -> bool: return float(row.position[1])<native_floor),"no sampled centre crosses the physical deck")
+	var identity := play_identity()
+	var original: Dictionary = Document.plane(strata.document(),"scripted")
+	check(strata.set_layer_option("scripted","visible",false),"existing owner switch hides the decorative plane")
+	var hidden: Dictionary = Document.plane(strata.document(),"scripted")
+	check(not hidden.visible and hidden.rectangles==original.rectangles,"toggle leaves authored scripted geometry intact")
+	stable_identity(identity,play_identity(),"decorative visibility switch")
+	check(strata.set_layer_option("scripted","visible",true),"scripted visibility restores")
+	record.contact = {"start":[start.x,start.y],"end":[end.x,end.y],"deck_top":native_floor,"samples":verts,
+		"scope":"Actual Rapier contact and native visibility state; no framebuffer assertion in headless mode."}

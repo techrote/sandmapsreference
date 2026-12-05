@@ -40,3 +40,23 @@ Run the authoring script with Python 3, NumPy and Pillow and the [pinned catalog
 Then use **verify-in-cybersand.gd** from the real pinned Godot project. Set **OBS_SOURCE** to the absolute source JSON path, **OBS_MODE** to **create** (native Save) or **upper**, **lower**, **lookout** (fresh native Load and ordinary Midge controls), **STRATA_EVIDENCE** to an evidence directory, **STRATA_REPORT** to its report file, and **CYBERSAND_SOURCE_REVISION** to the checked-out commit. Launch with **godot --path /path/to/CyberSand/godot --script /absolute/path/verify-in-cybersand.gd**. Use an isolated Godot user directory for witness runs. Headless is suitable for native load/save and motion; use a graphical Godot session to create the optional in-engine camera captures.
 
 **Visuals:** material-preview.png is the whole map; route-overlay.png is the annotated dry route plan; blockout-routes.png is the undecorated physical blockout; detail-sheet.png is camera-sized crops of the offline material composite. These are not screenshots from a graphical engine run.
+
+
+## Qualification results
+
+The final binary passed the ordinary Workbench Save in Godot, then a fresh-process named Load.
+All four complete, stored native plane hashes matched the authored LE16 rasters on every reported run.
+The collision witness descended to the west deck and stopped above it; the decorative visibility toggle left native geometry and Play ownership unchanged.
+The first test-pilot pass accidentally requested full thrust and struck the roof. The controller was corrected to use ordinary analogue flight inputs.
+
+| Run | Result |
+|---|---|
+| create-final | Pass: 339 checks |
+| reopen-final | Pass: 336 checks |
+| final-upper | Pass: 341 checks, 7/7 waypoints |
+| final-lower | Pass: 341 checks, 10/10 waypoints |
+| final-lookout | Pass: 341 checks, 7/7 waypoints |
+| final-contact | Pass: 349 checks |
+
+Setup SHA-256: e9aa4c9b687db13734ec7a5e07102e9c4bee935d12a1ab5da300c4549f8862f2. **engine-qualification.json** records checks and poses. **flight-traces.png** plots sampled native positions over the offline material image.
+No graphical scene capture or manual owner playthrough was run in this workspace. Headless tests prove real native save/reopen, movement, collision, and layer-state changes, not that the rendered occlusion and lighting look right on Windows.

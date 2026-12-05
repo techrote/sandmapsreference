@@ -321,6 +321,10 @@ for r in routes.values():
 foo=ImageFont.load_default(size=11)
 d0.rectangle((319,9,545,67),fill=(11,16,25),outline=(93,102,130))
 for j,(n,r) in enumerate(routes.items()):d0.text((328,16+j*15),n,fill=tuple(r['color']),font=foo)
+for x,y,title,col in [(63,107,'SPAWN  /  WEST LAB',(255,212,116)),(177,173,'WEST LIFT',(123,251,232)),(630,194,'EAST LIFT',(123,251,232)),(705,116,'GREENHOUSE',(255,212,116)),(260,360,'DRY LOOKOUT',(199,170,255)),(407,408,'FLOODED  /  OPTIONAL',(199,170,255))]:
+    box=d0.textbbox((x,y),title,font=foo)
+    d0.rectangle((box[0]-3,box[1]-2,box[2]+3,box[3]+2),fill=(11,16,25),outline=(68,78,98))
+    d0.text((x,y),title,fill=col,font=foo)
 p.resize((W*S,H*S),0).save(O/'route-overlay.png')
 data={'format':'techn0006-authoring-v1','extent':[W*S,H*S],'spawn':spawn,'routes':routes,'planes':rects,'materials':report}
 (O/'observatory-source.json').write_text(json.dumps(data,separators=(',',':'))+'\n')
