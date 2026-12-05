@@ -38,3 +38,9 @@ Three places get distinct roles: the green conservatory, an amber maintenance no
 The lamps use twelve **native authored STRATA atmosphere regions**, with clipped local light pools and a skylight shaft tagged to the fixtures. Scene version 3 retains a custom native optical profile to warm nearby scenery and cool the distant ring. These are existing presentation effects behind Play, not new dynamic light transport. If the older evaluator lacks STRATA optics, use the exact linked kit.
 
 The Play material field, initial water, route points and Midge spawn are identical to the Ten Years Abandoned save. The tank still uses real Water; its underwater detail is limited by the native Play shader. This is a separately named variant, not an overwrite.
+
+## Retest
+
+- Both exact Midge routes passed again: 11/11 Crown Bridge and 16/16 Floodline Return. The conservatory deck still catches a real Midge and the basin retains its water after 360 native ticks. The only change after those replays was bypassing the optical grade on Background to preserve the planet’s blue; all material planes, initial setup, and authored fixture regions compare exactly. See preservation.json.
+- Workbench writes and reopens all four planes with exact authored material fingerprints. The [graphical replay](https://github.com/techrote/sandmapsreference/actions/runs/47583723732) verifies rendered fixture and layer toggles. The before/after and fixtures-on/off sheets use actual captures from matching native Workbench builds, not painted overlays.
+- Windows target is the existing evaluator at CyberSand source `3af38ea9635445c4e415fef8acd688859fd26649`. Tests and screenshot capture use that source with Godot 4.7.2 on Linux; the Windows batch wrapper was not executed here.
