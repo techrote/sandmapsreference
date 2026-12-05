@@ -1,0 +1,81 @@
+{
+  "purpose": "Actual ordinary Workbench named-load qualification of the revised two-format package. The negative example is our authoring manifest, not a supported starting setup. The three supplied example saves are not redistributed.",
+  "direct_entry_exact_build": "XENOFOSSIL READY: 1664x960 / four STRATA planes / real Midge / e9aa4c9b687db13734ec7a5e07102e9c4bee935d12a1ab5da300c4549f8862f2",
+  "reports": [
+    {
+      "revision": "3af38ea9635445c4e415fef8acd688859fd26649",
+      "engine": "4.7.2-stable (official)",
+      "display": "headless",
+      "checks": 349,
+      "failures": [],
+      "negative_control": {
+        "accepted": false,
+        "message": "Refused \u00b7 Unsupported starting setup format."
+      },
+      "provided_plain_examples_loaded": 3,
+      "xenofossil": {
+        "techn-0006-compatible": {
+          "actors": 1,
+          "extent": [
+            1664,
+            960
+          ],
+          "layered": false,
+          "play_sha256": "4fe17314a772a0aac23b00473c4cf3c45b2e9558402eb46ec3b7e154d60e5e0f"
+        },
+        "techn-0006-strata": {
+          "actors": 1,
+          "extent": [
+            1664,
+            960
+          ],
+          "hashes": {
+            "background": "c84f7d9e06875f705a3bce536a3b7dc36a198d890b1adb755cfedf6e234e6de2",
+            "effects": "447695030c1bdc846fe4619cb769f450478fbf6d517c9c88ba48177f49d895ef",
+            "play": "4fe17314a772a0aac23b00473c4cf3c45b2e9558402eb46ec3b7e154d60e5e0f",
+            "scripted": "5389fc9ffb87a0aaebb7c90a0242aed7728312ed877ca477315120c5577c4116"
+          },
+          "layered": true
+        }
+      }
+    },
+    {
+      "revision": "05e8049054bc3b7ef8c87a809ffd1c57fcba972e",
+      "engine": "4.7.2-stable (official)",
+      "display": "headless",
+      "checks": 349,
+      "failures": [],
+      "negative_control": {
+        "accepted": false,
+        "message": "Refused \u00b7 Unsupported starting setup format."
+      },
+      "provided_plain_examples_loaded": 3,
+      "xenofossil": {
+        "techn-0006-compatible": {
+          "actors": 1,
+          "extent": [
+            1664,
+            960
+          ],
+          "layered": false,
+          "play_sha256": "4fe17314a772a0aac23b00473c4cf3c45b2e9558402eb46ec3b7e154d60e5e0f"
+        },
+        "techn-0006-strata": {
+          "actors": 1,
+          "extent": [
+            1664,
+            960
+          ],
+          "hashes": {
+            "background": "c84f7d9e06875f705a3bce536a3b7dc36a198d890b1adb755cfedf6e234e6de2",
+            "effects": "447695030c1bdc846fe4619cb769f450478fbf6d517c9c88ba48177f49d895ef",
+            "play": "4fe17314a772a0aac23b00473c4cf3c45b2e9558402eb46ec3b7e154d60e5e0f",
+            "scripted": "5389fc9ffb87a0aaebb7c90a0242aed7728312ed877ca477315120c5577c4116"
+          },
+          "layered": true
+        }
+      }
+    }
+  ],
+  "windows_cmd": "Provided for convenience; not executed here."
+}

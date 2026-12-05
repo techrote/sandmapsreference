@@ -4,6 +4,10 @@
 
 A two-wing paleobiology station occupies a blue cavern cut by a giant fossil. Fly through the amber upper gantry under the rising skull, or take the twin service lifts down to the suspended winch bridge. A dry perch overlooks the flooded excavation.
 
+## Workbench compatibility update
+
+Use the revised two-format [compatibility package](compatibility/START%20HERE.md) before following the original steps below. The full save is unchanged and uses the native STRATA loader; the standard v2 fallback has the identical Play terrain/water and Midge, without the three decorative planes. The standalone launch entry calls ordinary Workbench named Load and logs a specific failure rather than silently routing an authoring file. No engine changes.
+
 ## Open it
 
 1. Get the [source-matched Windows STRATA evaluator](https://github.com/techrote/cybersand/actions/runs/47543238216/artifacts/15942259278), extract its archive(s) into a short writable folder, and use **Open Workbench.cmd** rather than a built-in scene launcher. The evaluator is an experimental build, not a new engine release. Compatible application tested here: [CyberSand 3af38ea9635445c4e415fef8acd688859fd26649](https://github.com/techrote/cybersand/commit/3af38ea9635445c4e415fef8acd688859fd26649); local headless run used official Godot 4.7.2 and the exact Git LFS Linux native and Rapier libraries.
